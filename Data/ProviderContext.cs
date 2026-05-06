@@ -26,6 +26,7 @@ namespace ProviderAssignmentStarter.Data
                 entity.Property(e => e.ContactEmail).HasMaxLength(255);
                 entity.Property(e => e.ContactPhone).HasMaxLength(20);
                 entity.Property(e => e.Address).HasMaxLength(500);
+                entity.Property(e => e.County).HasMaxLength(100);
                 entity.Property(e => e.CreatedDate).HasDefaultValueSql("CURRENT_TIMESTAMP");
                 
                 // Global query filter for soft delete on Providers

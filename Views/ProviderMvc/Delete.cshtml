@@ -1,0 +1,101 @@
+@model ProviderAssignmentStarter.Models.Provider
+
+@{
+    ViewData["Title"] = "Delete Provider";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="text-danger">Delete Provider</h1>
+            <hr />
+
+            <div class="alert alert-warning" role="alert">
+                <h4 class="alert-heading">?? Warning</h4>
+                <p>Are you sure you want to soft-delete this provider? This action cannot be undone immediately, but the data is retained in the system.</p>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Provider to be Deleted</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Name:</dt>
+                        <dd class="col-sm-8">@Model.Name</dd>
+
+                        <dt class="col-sm-4">Type:</dt>
+                        <dd class="col-sm-8">@Model.ProviderType</dd>
+
+                        <dt class="col-sm-4">County:</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.County) ? "-" : Model.County)</dd>
+
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">@Model.Status</dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.ContactEmail) ? "-" : Model.ContactEmail)</dd>
+
+                        <dt class="col-sm-4">Phone:</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.ContactPhone) ? "-" : Model.ContactPhone)</dd>
+                    </dl>
+                </div>
+            </div>
+
+            @if (Model.Licenses != null && Model.Licenses.Any())
+            {
+                <div class="alert alert-info" role="alert">
+                    <strong>Note:</strong> This provider has @Model.Licenses.Count license(s). All associated licenses will also be deleted.
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Associated Licenses</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>License Number</th>
+                                        <th>Status</th>
+                                        <th>Expiration</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var license in Model.Licenses)
+                                    {
+                                        <tr>
+                                            <td>@license.LicenseType</td>
+                                            <td>@license.LicenseNumber</td>
+                                            <td>
+                                                @{
+                                                    string badgeClass = license.Status switch
+                                                    {
+                                                        "Active" => "badge bg-success",
+                                                        "Expired" => "badge bg-danger",
+                                                        "Suspended" => "badge bg-danger",
+                                                        _ => "badge bg-info"
+                                                    };
+                                                }
+                                                <span class="@badgeClass">@license.Status</span>
+                                            </td>
+                                            <td>@license.ExpirationDate.ToString("d")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <form asp-action="Delete" method="post" class="d-inline-block">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger">Delete Provider</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>

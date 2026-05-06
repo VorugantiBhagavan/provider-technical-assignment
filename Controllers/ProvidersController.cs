@@ -117,6 +117,7 @@ namespace ProviderAssignmentStarter.Controllers
                 existingProvider.ContactEmail = provider.ContactEmail;
                 existingProvider.ContactPhone = provider.ContactPhone;
                 existingProvider.Address = provider.Address;
+                existingProvider.County = provider.County;
                 existingProvider.UpdatedDate = DateTime.UtcNow;
 
                 _context.Providers.Update(existingProvider);
@@ -133,13 +134,16 @@ namespace ProviderAssignmentStarter.Controllers
 
         /// <summary>
         /// Soft delete a provider (marks as deleted without removing from database)
+        /// Also soft-deletes all associated licenses
         /// </summary>
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteProvider(int id)
         {
             try
             {
-                var provider = await _context.Providers.FindAsync(id);
+                var provider = await _context.Providers
+                    .Include(p => p.Licenses)
+                    .FirstOrDefaultAsync(p => p.Id == id);
                 if (provider == null)
                 {
                     return NotFound(new { message = "Provider not found" });
@@ -147,6 +151,14 @@ namespace ProviderAssignmentStarter.Controllers
 
                 provider.IsDeleted = true;
                 provider.DeletedDate = DateTime.UtcNow;
+
+                // Soft-delete all associated licenses
+                foreach (var license in provider.Licenses)
+                {
+                    license.IsDeleted = true;
+                    license.DeletedDate = DateTime.UtcNow;
+                    _context.Licenses.Update(license);
+                }
 
                 _context.Providers.Update(provider);
                 await _context.SaveChangesAsync();

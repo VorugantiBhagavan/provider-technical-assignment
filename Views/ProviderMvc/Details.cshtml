@@ -1,0 +1,147 @@
+@model ProviderAssignmentStarter.Models.Provider
+
+@{
+    ViewData["Title"] = "Provider Details";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>@Model.Name</h1>
+            <p class="text-muted">Provider ID: @Model.Id</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Provider Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Name:</dt>
+                        <dd class="col-sm-8">@Model.Name</dd>
+
+                        <dt class="col-sm-4">Type:</dt>
+                        <dd class="col-sm-8">@Model.ProviderType</dd>
+
+                        <dt class="col-sm-4">County:</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.County) ? "-" : Model.County)</dd>
+
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            @{
+                                string badgeClass = Model.Status switch
+                                {
+                                    "Active" => "badge bg-success",
+                                    "Inactive" => "badge bg-secondary",
+                                    "Suspended" => "badge bg-danger",
+                                    _ => "badge bg-info"
+                                };
+                            }
+                            <span class="@badgeClass">@Model.Status</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">
+                            @if (!string.IsNullOrEmpty(Model.ContactEmail))
+                            {
+                                <a href="mailto:@Model.ContactEmail">@Model.ContactEmail</a>
+                            }
+                            else
+                            {
+                                <span>-</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Phone:</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.ContactPhone) ? "-" : Model.ContactPhone)</dd>
+
+                        <dt class="col-sm-4">Address:</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Address) ? "-" : Model.Address)</dd>
+
+                        <dt class="col-sm-4">Created:</dt>
+                        <dd class="col-sm-8">@Model.CreatedDate.ToString("g")</dd>
+
+                        <dt class="col-sm-4">Updated:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.UpdatedDate.HasValue)
+                            {
+                                @Model.UpdatedDate.Value.ToString("g")
+                            }
+                            else
+                            {
+                                <span>Never</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Associated Licenses (@(Model.Licenses?.Count ?? 0))</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Licenses != null && Model.Licenses.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Number</th>
+                                        <th>Status</th>
+                                        <th>Expires</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var license in Model.Licenses)
+                                    {
+                                        var isExpired = license.ExpirationDate < DateTime.UtcNow;
+                                        <tr class="@(isExpired ? "table-danger" : "")">
+                                            <td>@license.LicenseType</td>
+                                            <td>@license.LicenseNumber</td>
+                                            <td>
+                                                @{
+                                                    string licBadgeClass = license.Status switch
+                                                    {
+                                                        "Active" => "badge bg-success",
+                                                        "Expired" => "badge bg-danger",
+                                                        "Suspended" => "badge bg-danger",
+                                                        "Pending" => "badge bg-warning",
+                                                        _ => "badge bg-info"
+                                                    };
+                                                }
+                                                <span class="@licBadgeClass">@license.Status</span>
+                                            </td>
+                                            <td>@license.ExpirationDate.ToString("d")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No licenses associated with this provider.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+</div>

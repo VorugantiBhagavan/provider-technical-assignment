@@ -222,6 +222,145 @@ GET /api/licenses/deleted/all
 Response: 200 OK
 ```
 
+---
+
+## MVC User Interface (Web Pages)
+
+In addition to the REST API, the application provides a user-friendly web interface for managing providers and licenses. Access the MVC pages through your web browser.
+
+### Navigation
+
+From any page, use the navigation bar at the top to browse between sections:
+- **Home** - Application homepage
+- **Providers** - Main providers management page
+- **Privacy** - Privacy policy
+
+### Provider Pages
+
+#### Providers List (`/ProviderMvc/Index`)
+- **View**: Lists all active providers with their key information
+- **Columns**: Name, Type, County, Status, Email, Phone, License Count
+- **Status Badges**: Color-coded (Green=Active, Gray=Inactive, Red=Suspended)
+- **License Count**: Shows "Active/Total" format (e.g., "2/3" means 2 active out of 3 total)
+- **Quick Actions**:
+  - 👁️ **View Details** - See full provider information and associated licenses
+  - ✏️ **Edit** - Modify provider information
+  - 🗑️ **Delete** - Soft delete the provider (shows confirmation page)
+- **Special Filters**:
+  - **Active Providers with Active Licenses** - Shows only providers with at least one active license
+  - **Active Providers with Expired Licenses** - Highlights providers that need attention
+
+**Navigate to**: `https://localhost:7001/ProviderMvc/Index`
+
+---
+
+#### Provider Details (`/ProviderMvc/Details/{id}`)
+- **Left Panel**: Provider information
+  - Name, Type, County, Status
+  - Contact Email (clickable mailto link)
+  - Contact Phone and Address
+  - Created and Last Updated timestamps
+- **Right Panel**: Associated Licenses
+  - Table showing all licenses for this provider
+  - License Type, Number, Status, Expiration Date
+  - Expired licenses highlighted in red
+- **Actions**: Edit, Delete, or Back to List buttons
+
+**Navigate to**: Click the 👁️ icon from the Providers List or use direct URL `/ProviderMvc/Details/1`
+
+---
+
+#### Create Provider (`/ProviderMvc/Create`)
+- **Form Fields**:
+  - **Name*** - Provider name (required)
+  - **Provider Type*** - Select from: Individual, Organization, Partnership, Corporation (required)
+  - **County** - County where provider operates (optional)
+  - **Status*** - Select from: Active, Inactive, Suspended (default: Active)
+  - **Contact Email** - Email address (optional)
+  - **Contact Phone** - Phone number (optional)
+  - **Address** - Street address (optional)
+- **Buttons**: 
+  - **Create** - Save the new provider
+  - **Cancel** - Return to providers list without saving
+- **Validation**: Required fields are marked with asterisk (*)
+
+**Navigate to**: Click "Add New Provider" button on the Providers List page or use direct URL `/ProviderMvc/Create`
+
+---
+
+#### Edit Provider (`/ProviderMvc/Edit/{id}`)
+- **Same form as Create** but pre-populated with existing provider data
+- **Modify any field** and click "Save Changes"
+- **UpdatedDate** is automatically set to current UTC time
+- **Validation** ensures data integrity
+
+**Navigate to**: Click the ✏️ icon from the Providers List or use direct URL `/ProviderMvc/Edit/1`
+
+---
+
+#### Delete Provider (`/ProviderMvc/Delete/{id}`)
+- **Confirmation Page** showing:
+  - Warning message explaining soft delete
+  - Provider details to be deleted
+  - List of all associated licenses that will also be deleted
+- **Action**:
+  - **Delete Provider** - Confirms soft delete (data retained in database, hidden from regular views)
+  - **Cancel** - Return to providers list without deleting
+- **Important**: This is a soft delete—data can be recovered through API audit endpoints if needed
+
+**Navigate to**: Click the 🗑️ icon from the Providers List or use direct URL `/ProviderMvc/Delete/1`
+
+---
+
+### Special Filter Views
+
+#### Active Providers with Active Licenses (`/ProviderMvc/ActiveWithActiveLicenses`)
+- **Purpose**: Quickly find providers who are Active and have at least one Active license
+- **Use Case**: Identify compliant, active providers with current credentials
+- **Display**: Table of filtered providers with license counts
+- **Actions**: View Details, Edit
+- **Navigate to**: Click "Active Providers with Active Licenses" button on Providers List
+
+---
+
+#### Active Providers with Expired Licenses (`/ProviderMvc/ActiveWithExpiredLicenses`)
+- **Purpose**: Identify providers requiring attention for license renewal
+- **Use Case**: Compliance tracking and license renewal management
+- **Display**: Table highlighted in yellow, showing providers with expired licenses
+- **Alert**: "⚠️ Action Required" message
+- **Columns**: Provider info, count of expired licenses, total licenses
+- **Actions**: View Details, Edit
+- **Navigate to**: Click "Active Providers with Expired Licenses" button on Providers List
+
+---
+
+### Browser Access URLs
+
+| Page | URL |
+|------|-----|
+| Home | `https://localhost:7001/` |
+| All Providers | `https://localhost:7001/ProviderMvc/Index` |
+| Create Provider | `https://localhost:7001/ProviderMvc/Create` |
+| Provider Details | `https://localhost:7001/ProviderMvc/Details/{id}` |
+| Edit Provider | `https://localhost:7001/ProviderMvc/Edit/{id}` |
+| Delete Provider | `https://localhost:7001/ProviderMvc/Delete/{id}` |
+| Active + Active Licenses | `https://localhost:7001/ProviderMvc/ActiveWithActiveLicenses` |
+| Active + Expired Licenses | `https://localhost:7001/ProviderMvc/ActiveWithExpiredLicenses` |
+
+---
+
+### UI Features
+
+- **Bootstrap 5 Styling**: Clean, modern, responsive design
+- **Color-Coded Badges**: Quick visual indication of status
+- **Responsive Tables**: Mobile-friendly layout
+- **Alert Messages**: Success/Error notifications
+- **Form Validation**: Client and server-side validation
+- **Soft Delete Enforcement**: Deleted providers never appear in normal views
+- **License Summary**: Inline badge showing active/total license count
+
+---
+
 ## Setup Instructions
 
 ### Prerequisites

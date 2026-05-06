@@ -11,7 +11,7 @@
 
 ### Build the project
 ```powershell
-cd "c:\Users\anjur\OneDrive\Documents\workspace\provider-tec\provider-technical-assignment"
+cd "C:\Users\BHAGAVAN LOKESH\OneDrive\Desktop\provider-technical-assignment"
 dotnet build
 ```
 

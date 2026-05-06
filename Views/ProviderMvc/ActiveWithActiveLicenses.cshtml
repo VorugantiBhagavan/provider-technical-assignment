@@ -1,0 +1,79 @@
+@model IEnumerable<ProviderAssignmentStarter.Models.Provider>
+
+@{
+    ViewData["Title"] = "Active Providers with Active Licenses";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>Active Providers with Active Licenses</h1>
+            <p class="text-muted">Showing providers that are Active and have at least one Active license</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Index" class="btn btn-secondary">Back to All Providers</a>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>County</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Active Licenses</th>
+                        <th>All Licenses</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var activeLicenses = item.Licenses?.Where(l => l.Status == "Active").ToList() ?? new List<ProviderAssignmentStarter.Models.License>();
+                        var totalLicenses = item.Licenses?.Count ?? 0;
+
+                        <tr>
+                            <td>
+                                <strong>@Html.DisplayFor(modelItem => item.Name)</strong>
+                            </td>
+                            <td>@Html.DisplayFor(modelItem => item.ProviderType)</td>
+                            <td>@(string.IsNullOrEmpty(item.County) ? "-" : item.County)</td>
+                            <td>@Html.DisplayFor(modelItem => item.ContactEmail)</td>
+                            <td>@Html.DisplayFor(modelItem => item.ContactPhone)</td>
+                            <td>
+                                <span class="badge bg-success">@activeLicenses.Count</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary">@totalLicenses</span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info" role="alert">
+            <strong>No Results:</strong> No active providers with active licenses found.
+        </div>
+    }
+
+    <hr />
+    <a asp-action="Index" class="btn btn-secondary">Back to All Providers</a>
+</div>

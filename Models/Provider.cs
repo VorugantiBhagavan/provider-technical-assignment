@@ -9,6 +9,7 @@ namespace ProviderAssignmentStarter.Models
         public string? ContactEmail { get; set; }
         public string? ContactPhone { get; set; }
         public string? Address { get; set; }
+        public string? County { get; set; }
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedDate { get; set; }
         public bool IsDeleted { get; set; } = false; // Soft delete flag
